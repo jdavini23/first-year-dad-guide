@@ -73,6 +73,18 @@ export default function Tips() {
             Jump to current week (Week {currentWeek})
           </Button>
         )}
+
+        {/* Baby This Week */}
+        <Card className="animate-fade-in mt-6 border border-border/50 bg-muted/30">
+          <CardContent className="p-5">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-accent">
+              👶 Baby This Week
+            </p>
+            <p className="text-sm leading-relaxed text-foreground/80">
+              {tip.babyThisWeek}
+            </p>
+          </CardContent>
+        </Card>
       </div>
       <BottomNav />
     </div>
