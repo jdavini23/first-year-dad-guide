@@ -3,21 +3,28 @@ import { getMilestones, saveMilestones, getBabyData, type MilestoneData } from "
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { BottomNav } from "@/components/BottomNav";
-import { Camera, Check, X, Share2, Download } from "lucide-react";
+import { Camera, Check, X, Download } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
+
+function formatDate(iso: string) {
+  return new Date(iso).toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+}
 
 export default function Milestones() {
   const [milestones, setMilestones] = useState<MilestoneData[]>(getMilestones());
   const [editingId, setEditingId] = useState<string | null>(null);
   const [caption, setCaption] = useState("");
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
-  const [shareId, setShareId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const directFileRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const baby = getBabyData();
 
@@ -29,6 +36,23 @@ export default function Milestones() {
     );
     setMilestones(updated);
     saveMilestones(updated);
+  };
+
+  const handleDirectPhoto = (id: string, e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const url = reader.result as string;
+      const updated = milestones.map((m) =>
+        m.id === id ? { ...m, photoUrl: url } : m
+      );
+      setMilestones(updated);
+      saveMilestones(updated);
+      toast.success("Photo added!");
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
   };
 
   const handlePhotoClick = (id: string) => {
@@ -62,56 +86,33 @@ export default function Milestones() {
   const generateShareImage = (milestone: MilestoneData) => {
     const canvas = canvasRef.current;
     if (!canvas || !baby) return;
-
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-
     canvas.width = 600;
     canvas.height = 400;
-
-    // Background
     ctx.fillStyle = "#1B2A4A";
     ctx.fillRect(0, 0, 600, 400);
-
-    // Accent bar
     ctx.fillStyle = "#D4A574";
     ctx.fillRect(0, 0, 600, 6);
-
-    // Title
     ctx.fillStyle = "#D4A574";
     ctx.font = "bold 14px Inter, sans-serif";
     ctx.fillText("FIRST YEAR DAD", 40, 50);
-
-    // Milestone
     ctx.fillStyle = "#FFFFFF";
     ctx.font = "bold 32px Inter, sans-serif";
     ctx.fillText(milestone.title, 40, 110);
-
-    // Baby name
     ctx.fillStyle = "#D4A574";
     ctx.font = "20px Inter, sans-serif";
     ctx.fillText(baby.name, 40, 150);
-
-    // Date
     if (milestone.completedDate) {
       ctx.fillStyle = "#8899AA";
       ctx.font = "16px Inter, sans-serif";
-      const date = new Date(milestone.completedDate).toLocaleDateString("en-US", {
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-      });
-      ctx.fillText(date, 40, 185);
+      ctx.fillText(formatDate(milestone.completedDate), 40, 185);
     }
-
-    // Caption
     if (milestone.caption) {
       ctx.fillStyle = "#CCCCCC";
       ctx.font = "italic 16px Inter, sans-serif";
       ctx.fillText(`"${milestone.caption}"`, 40, 350);
     }
-
-    // If there's a photo, draw it
     if (milestone.photoUrl) {
       const img = new Image();
       img.crossOrigin = "anonymous";
@@ -170,14 +171,29 @@ export default function Milestones() {
                   <h3 className="font-display font-semibold">{m.title}</h3>
                   <p className="text-sm text-muted-foreground">{m.description}</p>
                 </div>
+                {m.photoUrl && (
+                  <img
+                    src={m.photoUrl}
+                    alt={m.title}
+                    className="h-10 w-10 shrink-0 rounded-lg object-cover"
+                  />
+                )}
                 <Button
                   variant="ghost"
                   size="icon"
-                  onClick={() => handlePhotoClick(m.id)}
+                  onClick={() => directFileRefs.current[m.id]?.click()}
                   className="shrink-0"
                 >
                   <Camera className="h-4 w-4" />
                 </Button>
+                <input
+                  ref={(el) => { directFileRefs.current[m.id] = el; }}
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  className="hidden"
+                  onChange={(e) => handleDirectPhoto(m.id, e)}
+                />
               </CardContent>
             </Card>
           ))}
@@ -209,7 +225,7 @@ export default function Milestones() {
                         <p className="text-sm text-muted-foreground">{m.description}</p>
                         {m.completedDate && (
                           <p className="mt-1 text-xs text-muted-foreground">
-                            {new Date(m.completedDate).toLocaleDateString()}
+                            Completed {formatDate(m.completedDate)}
                           </p>
                         )}
                         {m.caption && (
