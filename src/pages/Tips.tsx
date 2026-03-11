@@ -49,9 +49,15 @@ export default function Tips() {
           >
             <ChevronLeft className="h-4 w-4" /> Previous
           </Button>
-          <span className="text-sm text-muted-foreground">
-            {week === currentWeek && "📍 This week"}
-          </span>
+          <div className="flex flex-col items-center gap-1">
+            <div className="h-2 w-24 overflow-hidden rounded-full bg-primary/20">
+              <div
+                className="h-full rounded-full bg-primary transition-all"
+                style={{ width: `${(week / 52) * 100}%` }}
+              />
+            </div>
+            <span className="text-xs text-muted-foreground">Week {week} of 52</span>
+          </div>
           <Button
             variant="outline"
             size="sm"
@@ -75,12 +81,12 @@ export default function Tips() {
         )}
 
         {/* Baby This Week */}
-        <Card className="animate-fade-in mt-6 border border-border/50 bg-muted/30">
+        <Card className="animate-fade-in mt-6 border-none bg-primary/80 text-primary-foreground shadow-lg">
           <CardContent className="p-5">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-accent">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider opacity-70">
               👶 Baby This Week
             </p>
-            <p className="text-sm leading-relaxed text-foreground/80">
+            <p className="text-sm leading-relaxed opacity-90">
               {tip.babyThisWeek}
             </p>
           </CardContent>
