@@ -1,8 +1,8 @@
 import { useNavigate } from "react-router-dom";
-import { getBabyData, getBabyAgeWeeks, getBabyAgeMonths, getProgressToFirstBirthday } from "@/lib/store";
+import { getBabyData, getBabyAgeWeeks, getProgressToFirstBirthday, getMilestones } from "@/lib/store";
 import { Progress } from "@/components/ui/progress";
 import { Card, CardContent } from "@/components/ui/card";
-import { Trophy, Lightbulb } from "lucide-react";
+import { Trophy, Lightbulb, ArrowRight } from "lucide-react";
 import { BottomNav } from "@/components/BottomNav";
 
 export default function Home() {
@@ -15,16 +15,18 @@ export default function Home() {
   }
 
   const weeks = getBabyAgeWeeks(baby.dob);
-  const months = getBabyAgeMonths(baby.dob);
+  const days = Math.floor((Date.now() - new Date(baby.dob).getTime()) / (24 * 60 * 60 * 1000));
   const progress = getProgressToFirstBirthday(baby.dob);
+  const milestones = getMilestones();
+  const nextMilestone = milestones.find((m) => !m.completed);
 
   return (
     <div className="min-h-screen bg-background pb-24">
       <div className="mx-auto max-w-md px-5 pt-12">
         {/* Header */}
         <div className="animate-fade-in mb-8">
-          <p className="text-sm font-medium uppercase tracking-wider text-muted-foreground">
-            Dashboard
+          <p className="text-sm text-muted-foreground">
+            Good morning, dad.
           </p>
           <h1 className="font-display mt-1 text-3xl font-bold">
             {baby.name}
@@ -34,17 +36,9 @@ export default function Home() {
         {/* Age Card */}
         <Card className="animate-fade-in mb-6 border-none bg-primary text-primary-foreground shadow-lg" style={{ animationDelay: "0.1s" }}>
           <CardContent className="p-6">
-            <div className="flex items-baseline gap-4">
-              <div>
-                <p className="text-4xl font-bold font-display">{weeks}</p>
-                <p className="text-sm opacity-80">weeks old</p>
-              </div>
-              <div className="h-10 w-px bg-primary-foreground/20" />
-              <div>
-                <p className="text-4xl font-bold font-display">{months}</p>
-                <p className="text-sm opacity-80">months old</p>
-              </div>
-            </div>
+            <p className="text-4xl font-bold font-display">{weeks}</p>
+            <p className="text-sm opacity-80">weeks old</p>
+            <p className="mt-1 text-xs opacity-60">that's {days.toLocaleString()} days old</p>
           </CardContent>
         </Card>
 
@@ -90,6 +84,23 @@ export default function Home() {
               </div>
             </CardContent>
           </Card>
+
+          {nextMilestone && (
+            <Card
+              className="animate-fade-in cursor-pointer border-2 border-transparent transition-all hover:border-secondary hover:shadow-md"
+              style={{ animationDelay: "0.5s" }}
+              onClick={() => navigate("/milestones")}
+            >
+              <CardContent className="flex items-center gap-4 p-5">
+                <div className="flex-1">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Next Milestone</p>
+                  <h3 className="font-display font-semibold text-lg mt-0.5">{nextMilestone.title}</h3>
+                  <p className="text-sm text-muted-foreground">{nextMilestone.description}</p>
+                </div>
+                <ArrowRight className="h-5 w-5 shrink-0 text-muted-foreground" />
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
       <BottomNav />
