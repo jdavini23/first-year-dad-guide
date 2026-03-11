@@ -2,6 +2,7 @@ export interface WeeklyTip {
   week: number;
   title: string;
   tip: string;
+  babyThisWeek: string;
 }
 
 export const weeklyTips: WeeklyTip[] = [
