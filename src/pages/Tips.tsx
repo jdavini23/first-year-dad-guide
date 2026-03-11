@@ -81,12 +81,12 @@ export default function Tips() {
         )}
 
         {/* Baby This Week */}
-        <Card className="animate-fade-in mt-6 border border-border/50 bg-muted/30">
+        <Card className="animate-fade-in mt-6 border-none bg-primary/80 text-primary-foreground shadow-lg">
           <CardContent className="p-5">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-accent">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider opacity-70">
               👶 Baby This Week
             </p>
-            <p className="text-sm leading-relaxed text-foreground/80">
+            <p className="text-sm leading-relaxed opacity-90">
               {tip.babyThisWeek}
             </p>
           </CardContent>
