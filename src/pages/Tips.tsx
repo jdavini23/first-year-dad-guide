@@ -49,9 +49,15 @@ export default function Tips() {
           >
             <ChevronLeft className="h-4 w-4" /> Previous
           </Button>
-          <span className="text-sm text-muted-foreground">
-            {week === currentWeek && "📍 This week"}
-          </span>
+          <div className="flex flex-col items-center gap-1">
+            <div className="h-2 w-24 overflow-hidden rounded-full bg-primary/20">
+              <div
+                className="h-full rounded-full bg-primary transition-all"
+                style={{ width: `${(week / 52) * 100}%` }}
+              />
+            </div>
+            <span className="text-xs text-muted-foreground">Week {week} of 52</span>
+          </div>
           <Button
             variant="outline"
             size="sm"
