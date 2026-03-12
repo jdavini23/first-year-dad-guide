@@ -181,11 +181,19 @@ export default function Milestones() {
                   <p className="text-sm text-muted-foreground">{m.description}</p>
                 </div>
                 {m.photoUrl && (
-                  <img
-                    src={m.photoUrl}
-                    alt={m.title}
-                    className="h-10 w-10 shrink-0 rounded-lg object-cover"
-                  />
+                  <div className="relative shrink-0">
+                    <img
+                      src={m.photoUrl}
+                      alt={m.title}
+                      className="h-10 w-10 rounded-lg object-cover"
+                    />
+                    <button
+                      onClick={() => removePhoto(m.id)}
+                      className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-destructive-foreground"
+                    >
+                      <X className="h-2.5 w-2.5" />
+                    </button>
+                  </div>
                 )}
                 <Button
                   variant="ghost"
