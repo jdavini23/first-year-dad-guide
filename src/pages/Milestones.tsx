@@ -38,6 +38,15 @@ export default function Milestones() {
     saveMilestones(updated);
   };
 
+  const removePhoto = (id: string) => {
+    const updated = milestones.map((m) =>
+      m.id === id ? { ...m, photoUrl: undefined, caption: undefined } : m
+    );
+    setMilestones(updated);
+    saveMilestones(updated);
+    toast.success("Photo removed!");
+  };
+
   const handleDirectPhoto = (id: string, e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
