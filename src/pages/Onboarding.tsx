@@ -1,25 +1,39 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useUser } from "@clerk/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { setBabyData, setOnboarded } from "@/lib/store";
 import { Baby, ArrowRight } from "lucide-react";
 
 export default function Onboarding() {
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
   const [dob, setDob] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { user } = useUser();
 
-  const handleSubmit = () => {
-    if (!name.trim() || !dob) return;
-    setBabyData({ name: name.trim(), dob });
-    setStep(2);
+  const handleSubmit = async () => {
+    if (!name.trim() || !dob || !user) return;
+    setLoading(true);
+    try {
+      await user.update({
+        unsafeMetadata: {
+          babyName: name.trim(),
+          babyDob: dob,
+          onboardingComplete: true
+        }
+      });
+      setStep(2);
+    } catch (error) {
+      console.error("Failed to save baby data:", error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleEnter = () => {
-    setOnboarded();
     navigate("/home");
   };
 
@@ -75,10 +89,10 @@ export default function Onboarding() {
           <Button
             size="lg"
             onClick={handleSubmit}
-            disabled={!name.trim() || !dob}
+            disabled={!name.trim() || !dob || loading}
             className="w-full gap-2"
           >
-            Continue <ArrowRight className="h-4 w-4" />
+            {loading ? "Saving..." : "Continue"} <ArrowRight className="h-4 w-4" />
           </Button>
         </div>
       )}

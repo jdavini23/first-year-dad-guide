@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { getBabyData, setBabyData } from "@/lib/store";
+import { useUser, UserButton } from "@clerk/react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,20 +9,25 @@ import { toast } from "sonner";
 import { Baby } from "lucide-react";
 
 export default function SettingsPage() {
-  const baby = getBabyData();
-  const navigate = useNavigate();
-  const [name, setName] = useState(baby?.name || "");
-  const [dob, setDob] = useState(baby?.dob || "");
+  const { user } = useUser();
+  const [name, setName] = useState(user?.unsafeMetadata?.babyName as string ?? "");
+  const [dob, setDob] = useState(user?.unsafeMetadata?.babyDob as string ?? "");
 
-  const handleSave = () => {
-    if (!name.trim() || !dob) return;
-    setBabyData({ name: name.trim(), dob });
-    toast.success("Settings saved!");
-  };
-
-  const handleReset = () => {
-    localStorage.clear();
-    navigate("/");
+  const handleSave = async () => {
+    if (!name.trim() || !dob || !user) return;
+    try {
+      await user.update({
+        unsafeMetadata: {
+          ...user.unsafeMetadata,
+          babyName: name.trim(),
+          babyDob: dob,
+        }
+      });
+      toast.success("Settings saved!");
+    } catch (error) {
+      console.error("Failed to save settings:", error);
+      toast.error("Failed to save settings.");
+    }
   };
 
   return (
@@ -70,16 +74,10 @@ export default function SettingsPage() {
         </Card>
 
         <Card>
-          <CardContent className="p-5">
-            <Button
-              variant="destructive"
-              onClick={handleReset}
-              className="w-full"
-            >
-              Reset All Data
-            </Button>
-            <p className="mt-2 text-center text-xs text-muted-foreground">
-              This will clear all milestones and settings.
+          <CardContent className="flex flex-col items-center gap-3 p-5">
+            <UserButton afterSignOutUrl="/sign-in" />
+            <p className="text-center text-xs text-muted-foreground">
+              Manage your account or sign out
             </p>
           </CardContent>
         </Card>
