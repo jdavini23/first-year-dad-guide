@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { getBabyData, getBabyAgeWeeks } from "@/lib/store";
+import { getBabyAgeWeeks } from "@/lib/store";
+import { useUser } from "@clerk/react";
 import { getTipForWeek } from "@/lib/tips";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -7,8 +8,9 @@ import { BottomNav } from "@/components/BottomNav";
 import { ChevronLeft, ChevronRight, Lightbulb } from "lucide-react";
 
 export default function Tips() {
-  const baby = getBabyData();
-  const currentWeek = baby ? Math.max(1, Math.min(52, getBabyAgeWeeks(baby.dob))) : 1;
+  const { user } = useUser();
+  const babyDob = user?.unsafeMetadata?.babyDob as string ?? "";
+  const currentWeek = babyDob ? Math.max(1, Math.min(52, getBabyAgeWeeks(babyDob))) : 1;
   const [week, setWeek] = useState(currentWeek);
   const tip = getTipForWeek(week);
 

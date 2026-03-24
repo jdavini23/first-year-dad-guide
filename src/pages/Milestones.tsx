@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
-import { getMilestones, saveMilestones, getBabyData, type MilestoneData } from "@/lib/store";
+import { getMilestones, saveMilestones, type MilestoneData } from "@/lib/store";
+import { useUser } from "@clerk/react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
@@ -26,7 +27,8 @@ export default function Milestones() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const directFileRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const baby = getBabyData();
+  const { user } = useUser();
+  const babyName = user?.unsafeMetadata?.babyName as string ?? "";
 
   const toggleMilestone = (id: string) => {
     const updated = milestones.map((m) =>
@@ -94,7 +96,7 @@ export default function Milestones() {
 
   const generateShareImage = (milestone: MilestoneData) => {
     const canvas = canvasRef.current;
-    if (!canvas || !baby) return;
+    if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     canvas.width = 600;
@@ -111,7 +113,7 @@ export default function Milestones() {
     ctx.fillText(milestone.title, 40, 110);
     ctx.fillStyle = "#D4A574";
     ctx.font = "20px Inter, sans-serif";
-    ctx.fillText(baby.name, 40, 150);
+    ctx.fillText(babyName, 40, 150);
     if (milestone.completedDate) {
       ctx.fillStyle = "#8899AA";
       ctx.font = "16px Inter, sans-serif";
@@ -159,7 +161,7 @@ export default function Milestones() {
             Milestones
           </p>
           <h1 className="font-display mt-1 text-3xl font-bold">
-            {baby?.name}'s Firsts
+            {babyName}'s Firsts
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {completed.length} of {milestones.length} completed

@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import { getBabyData, getBabyAgeWeeks, getProgressToFirstBirthday, getMilestones } from "@/lib/store";
+import { getBabyAgeWeeks, getProgressToFirstBirthday, getMilestones } from "@/lib/store";
+import { useUser } from "@clerk/react";
 import { Progress } from "@/components/ui/progress";
 import { Card, CardContent } from "@/components/ui/card";
 import { Trophy, Lightbulb, ArrowRight } from "lucide-react";
@@ -7,16 +8,13 @@ import { BottomNav } from "@/components/BottomNav";
 
 export default function Home() {
   const navigate = useNavigate();
-  const baby = getBabyData();
+  const { user } = useUser();
+  const babyName = user?.unsafeMetadata?.babyName as string ?? "";
+  const babyDob = user?.unsafeMetadata?.babyDob as string ?? "";
 
-  if (!baby) {
-    navigate("/");
-    return null;
-  }
-
-  const weeks = getBabyAgeWeeks(baby.dob);
-  const days = Math.floor((Date.now() - new Date(baby.dob).getTime()) / (24 * 60 * 60 * 1000));
-  const progress = getProgressToFirstBirthday(baby.dob);
+  const weeks = getBabyAgeWeeks(babyDob);
+  const days = Math.floor((Date.now() - new Date(babyDob).getTime()) / (24 * 60 * 60 * 1000));
+  const progress = getProgressToFirstBirthday(babyDob);
   const milestones = getMilestones();
   const nextMilestone = milestones.find((m) => !m.completed);
 
@@ -29,7 +27,7 @@ export default function Home() {
             Good morning, dad.
           </p>
           <h1 className="font-display mt-1 text-3xl font-bold">
-            {baby.name}
+            {babyName}
           </h1>
         </div>
 
@@ -64,7 +62,7 @@ export default function Home() {
               </div>
               <div>
                 <h3 className="font-display font-semibold text-lg">View Milestones</h3>
-                <p className="text-sm text-muted-foreground">Track {baby.name}'s firsts</p>
+                <p className="text-sm text-muted-foreground">Track {babyName}'s firsts</p>
               </div>
             </CardContent>
           </Card>
